@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dot facile</title>
+<meta name="description" content="Organisez votre dot étape par étape : checklist, budget et compte à rebours. Site gratuit.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d2f57">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#294477;--deep:#1d2f57;--lav:#b9acd8;--snow:#e8e7ee;--serif:"Playfair Display",Georgia,serif;--sans:"Montserrat",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--deep);color:#fff;font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.6}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+
+#stage{position:fixed;inset:0;background:#24396b;overflow:hidden}
+.layer{position:absolute;inset:0;opacity:0;will-change:transform,opacity}
+.layer img{width:100%;height:100%;object-fit:cover;display:block}
+#shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,32,66,.72) 0%,rgba(20,32,66,.25) 55%,rgba(20,32,66,0) 100%),linear-gradient(180deg,rgba(20,32,66,.55) 0%,rgba(20,32,66,0) 25%,rgba(20,32,66,0) 70%,rgba(20,32,66,.55) 100%)}
+#scroller{height:600vh}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(20px,4.5vw,64px)}
+.brand{font-family:var(--serif);font-size:clamp(1.3rem,2.6vw,2.2rem);letter-spacing:.02em}
+.book{background:var(--lav);color:#1f2f5c;font-size:.78rem;letter-spacing:.2em;font-weight:600;padding:14px 22px}
+
+#ui{position:fixed;inset:0;z-index:5;pointer-events:none;transition:opacity .4s}
+#ui.off{opacity:0}
+.hero{position:absolute;left:clamp(20px,4.5vw,64px);top:clamp(110px,18vh,190px);right:20px;max-width:760px}
+.eyebrow{font-family:var(--serif);font-size:clamp(1.1rem,2vw,1.75rem)}
+.h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.4rem,7vw,6rem);line-height:1;margin-top:6px}
+.hero p{margin-top:18px;max-width:46ch;font-size:clamp(.9rem,1.3vw,1.05rem);color:rgba(255,255,255,.92)}
+.hero .go{display:inline-block;margin-top:20px;font-size:.78rem;letter-spacing:.22em;font-weight:600;border:1.5px solid rgba(255,255,255,.85);padding:14px 22px;pointer-events:auto}
+.anim{animation:arrive .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes arrive{from{opacity:0;filter:blur(8px);transform:translateY(18px)}to{opacity:1;filter:none;transform:none}}
+.dashes{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;gap:8px}
+.dashes i{width:26px;height:2px;background:rgba(255,255,255,.35);transition:.4s}
+.dashes i.on{background:#fff;width:42px}
+
+#planner{position:relative;z-index:6;background:var(--deep);padding:90px 0 60px}
+.wrap{max-width:920px;margin:0 auto;padding:0 clamp(20px,4vw,40px)}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.05;margin-bottom:18px}
+.date-box{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;margin-bottom:44px}
+.date-box label{display:block;font-size:.85rem;color:var(--snow);margin-bottom:4px}
+input[type=date]{font:inherit;padding:10px 12px;border:0;background:var(--snow);color:#1f2f5c}
+.jours{font-family:var(--serif);font-size:2.4rem;color:var(--lav)}
+.barre{height:10px;background:rgba(255,255,255,.18)}
+.barre span{display:block;height:100%;width:0;background:var(--lav);transition:width .4s}
+.etat{margin:10px 0 28px;font-weight:500}
+.phase{border-left:3px solid var(--lav);padding:4px 0 4px 20px;margin-bottom:26px}
+.phase h3{font-family:var(--serif);font-weight:400;font-size:1.5rem}
+.phase .quand{font-size:.85rem;color:var(--snow);opacity:.85;margin-bottom:6px}
+.tache{display:flex;gap:12px;align-items:flex-start;padding:7px 0;cursor:pointer}
+.tache input{width:22px;height:22px;margin-top:3px;accent-color:var(--lav);flex:none}
+.tache input:checked+span{text-decoration:line-through;opacity:.6}
+#budget{margin-top:60px}
+table{width:100%;border-collapse:collapse}
+td{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.18)}
+td:last-child{width:170px}
+td input{width:100%;font:inherit;padding:8px 10px;border:0;background:var(--snow);color:#1f2f5c}
+.total{display:flex;justify-content:space-between;align-items:center;background:var(--navy);padding:18px 22px;margin-top:16px;font-weight:600}
+.total strong{font-family:var(--serif);font-size:1.7rem;color:var(--lav)}
+button{font:inherit;font-size:.78rem;letter-spacing:.18em;font-weight:600;background:var(--lav);color:#1f2f5c;border:0;padding:14px 22px;margin-top:18px;cursor:pointer}
+footer{padding:30px 0;font-size:.85rem;color:var(--snow);opacity:.8}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="shade"></div></div>
+
+<nav>
+  <a class="brand" href="#">DOT FACILE</a>
+  <a class="book" href="#planner">PLANIFIER MA DOT</a>
+</nav>
+
+<div id="ui">
+  <div class="hero" id="hero"></div>
+  <div class="dashes" id="dashes"><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<div id="scroller"></div>
+
+<main id="planner">
+  <div class="wrap">
+    <h2>Votre calendrier</h2>
+    <div class="date-box">
+      <div><label for="date">Date de la dot</label><input type="date" id="date"></div>
+      <div><span class="jours" id="jours">-</span> <span id="joursTexte">Choisissez une date</span></div>
+    </div>
+
+    <h2>Ce qu'il reste à faire</h2>
+    <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="barre"><span id="remplissage"></span></div>
+    <p class="etat" id="etat"></p>
+    <div id="phases"></div>
+
+    <div id="budget">
+      <h2>Votre budget</h2>
+      <table><tbody id="lignes"></tbody></table>
+      <div class="total"><span>Total prévu</span><strong id="total">0 FCFA</strong></div>
+      <button type="button" id="reset">TOUT REMETTRE À ZÉRO</button>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap">Site gratuit, sans compte ni publicité. Vos données restent sur votre appareil.</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const IDS=["hf_20261213_152412_901ef06a-c597-4535-8085-8ac8a08beb68","hf_20261213_152503_26bcfbd7-42a8-4f87-86dd-382db13582c7","hf_20261213_152602_97a67783-cae7-4c36-b3ae-458e4c6949a0","hf_20261213_152505_d2b56638-548d-4a55-8c4b-aac2d9bdf57e","hf_20261213_155001_c4056915-14ea-4636-9e7e-05c4fbf296a9","hf_20261213_152652_cbe78d90-364b-4c1e-869a-817819435823","hf_20261213_152510_24a549a4-c8ef-4000-88b8-059e24f5d0ed"];
+const src=id=>"https://images.higgs.ai/?default=1&output=webp&url="+encodeURIComponent("https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/"+id+".png")+"&w=1920&q=80";
+const stage=$("stage"),shade=$("shade");
+const layers=IDS.map((id,i)=>{const d=document.createElement("div");d.className="layer";const im=new Image();im.alt="";im.src=src(id);if(i>1)im.loading="lazy";d.appendChild(im);stage.insertBefore(d,shade);return d});
+
+const CH=[
+ {e:"Mariage traditionnel",h:"VOTRE DOT,<br>SANS STRESS.",p:"Un site gratuit pour organiser chaque étape, du premier accord entre les familles jusqu'au grand jour."},
+ {e:"Étape 1",h:"POSER LES BASES.",p:"Date, invités, budget : fixez l'essentiel avec les deux familles."},
+ {e:"Étape 2",h:"LA DEMANDE.",p:"Liste de la belle-famille, articles, enveloppe et pagnes."},
+ {e:"Étape 3",h:"LA LOGISTIQUE.",p:"Lieu, traiteur, sono, tenues et invitations."},
+ {e:"Le jour J",h:"VIVRE LE<br>GRAND JOUR.",p:"Chaque prestataire confirmé, chaque détail prêt.",cta:true}
+];
+let courant=-1;
+function chapitre(c){
+ if(c===courant)return;courant=c;const x=CH[c];
+ $("hero").innerHTML='<div class="anim"><div class="eyebrow">'+x.e+'</div><h1 class="h1">'+x.h+'</h1><p>'+x.p+'</p>'+(x.cta?'<a class="go" href="#planner">ORGANISER MA DOT</a>':'')+'</div>';
+ document.querySelectorAll("#dashes i").forEach((d,i)=>d.classList.toggle("on",i===c));
+}
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function maj(){
+ const sc=$("scroller"),max=sc.offsetHeight-innerHeight;
+ const p=clamp(scrollY/max,0,1),t=p*(IDS.length-1);
+ layers.forEach((l,i)=>{const d=t-i;l.style.opacity=clamp(1.6-Math.abs(d)*1.6,0,1);l.style.transform="scale("+(1+Math.abs(d)*(d>0?.15:.1))+")"});
+ chapitre(Math.min(CH.length-1,Math.floor(p*CH.length)));
+ const fini=scrollY>max+innerHeight*.3;
+ $("ui").classList.toggle("off",fini);
+ stage.style.visibility=scrollY>max+innerHeight*1.2?"hidden":"visible";
+}
+addEventListener("scroll",maj,{passive:true});addEventListener("resize",maj);maj();
+
+const PHASES=[
+ {t:"Étape 1 : les bases",q:"Dès que possible",l:["Fixer la date avec les deux familles","Choisir la personne qui parle pour chaque famille","Établir la liste des invités","Définir le budget total"]},
+ {t:"Étape 2 : la demande",q:"2 à 3 mois avant",l:["Recevoir la liste de la belle-famille","Acheter les articles de la liste","Prévoir l'enveloppe et les pagnes","Choisir le lieu de la cérémonie"]},
+ {t:"Étape 3 : la logistique",q:"1 mois avant",l:["Réserver la sono, les bâches et les chaises","Choisir le traiteur ou les cuisinières","Commander les tenues","Envoyer les invitations"]},
+ {t:"Étape 4 : le jour J",q:"La semaine de la dot",l:["Confirmer chaque prestataire","Préparer les articles et l'enveloppe","Désigner un responsable du programme","Prévoir le transport des invités"]}
+];
+const POSTES=["Articles de la liste","Enveloppe et pagnes","Lieu et bâches","Traiteur et boissons","Tenues","Sono et animation","Photo et vidéo","Transport","Imprévus"];
+let etat={coches:{},budget:{},date:""};
+try{const s=localStorage.getItem("dotFacile");if(s)etat=JSON.parse(s)}catch(e){}
+const sauver=()=>{try{localStorage.setItem("dotFacile",JSON.stringify(etat))}catch(e){}};
+
+function dessinerPhases(){
+ $("phases").innerHTML=PHASES.map((p,i)=>'<div class="phase"><h3>'+p.t+'</h3><p class="quand">'+p.q+'</p>'+p.l.map((x,j)=>'<label class="tache"><input type="checkbox" data-k="'+i+'-'+j+'" '+(etat.coches[i+"-"+j]?"checked":"")+'><span>'+x+'</span></label>').join("")+'</div>').join("");
+ document.querySelectorAll(".tache input").forEach(c=>c.addEventListener("change",()=>{etat.coches[c.dataset.k]=c.checked;sauver();progres()}));
+}
+function progres(){
+ const total=PHASES.reduce((n,p)=>n+p.l.length,0),faits=Object.values(etat.coches).filter(Boolean).length,pct=Math.round(faits/total*100);
+ $("remplissage").style.width=pct+"%";$("barre").setAttribute("aria-valuenow",pct);
+ $("etat").textContent=faits+" tâche"+(faits>1?"s":"")+" faite"+(faits>1?"s":"")+" sur "+total+" ("+pct+" %)";
+}
+function dessinerBudget(){
+ $("lignes").innerHTML=POSTES.map((p,i)=>'<tr><td>'+p+'</td><td><input type="number" min="0" step="1000" inputmode="numeric" aria-label="'+p+' en FCFA" data-i="'+i+'" value="'+(etat.budget[i]||"")+'"></td></tr>').join("");
+ document.querySelectorAll("#lignes input").forEach(c=>c.addEventListener("input",()=>{etat.budget[c.dataset.i]=Number(c.value)||0;sauver();somme()}));
+ somme();
+}
+function somme(){$("total").textContent=Object.values(etat.budget).reduce((a,b)=>a+(Number(b)||0),0).toLocaleString("fr-FR")+" FCFA"}
+function compteARebours(){
+ if(!etat.date){$("jours").textContent="-";$("joursTexte").textContent="Choisissez une date";return}
+ const a=new Date();a.setHours(0,0,0,0);
+ const j=Math.round((new Date(etat.date+"T00:00:00")-a)/86400000);
+ if(j>0){$("jours").textContent=j;$("joursTexte").textContent=j>1?"jours avant la dot":"jour avant la dot"}
+ else if(j===0){$("jours").textContent="C'est aujourd'hui";$("joursTexte").textContent=""}
+ else{$("jours").textContent="Terminé";$("joursTexte").textContent="La date est passée"}
+}
+$("date").value=etat.date||"";
+$("date").addEventListener("change",e=>{etat.date=e.target.value;sauver();compteARebours()});
+$("reset").addEventListener("click",()=>{if(confirm("Effacer toutes vos données ?")){etat={coches:{},budget:{},date:""};sauver();$("date").value="";dessinerPhases();dessinerBudget();progres();compteARebours()}});
+dessinerPhases();dessinerBudget();progres();compteARebours();
+if ("serviceWorker" in navigator) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
