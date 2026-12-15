@@ -151,6 +151,7 @@
   document.addEventListener("visibilitychange", verifier);
   setTimeout(verifier, 3000);
   cal(); liste(); etatNotif();
+    window.dotPlanningAjouter = function (n) { items = items.concat(n); sauve(); cal(); liste(); verifier(); };
 
   /* ---------- Assistant (réponses préparées) ---------- */
   const n = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
