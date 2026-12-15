@@ -1,5 +1,5 @@
-const C = "dot-facile-v3";
-const FICHIERS = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
+const C = "dot-facile-v4";
+const FICHIERS = ["./", "index.html", "extras.js", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(FICHIERS)));
