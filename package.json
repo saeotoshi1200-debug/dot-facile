@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "animejs": "^5.1.0"
+  },
+  "scripts": {
+    "editor": "animejs-editor serve"
+  }
+}
