@@ -371,7 +371,7 @@ document.querySelectorAll(".rv").forEach(s=>io?io.observe(s):s.classList.add("vu
   setTimeout(montrer,2800);
 })();
 
-if("serviceWorker" in navigator){
+if("serviceWorker" in navigator){ 
   addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
 </script>
